@@ -15,7 +15,7 @@ namespace modbus_controller {
 class Hw211ScheduleClock;
 #endif
 
-class Hw211ScheduleTime : public datetime::TimeEntity,
+class Hw211ScheduleTime : public Hw211Entity<datetime::TimeEntity>,
                           public Component,
                           public SensorItem,
                           public Hw211WriterEntity {
@@ -25,9 +25,6 @@ class Hw211ScheduleTime : public datetime::TimeEntity,
   }
 
   void dump_config() override;
-  // Preserve the original API key when the display name changes. Home Assistant
-  // uses the stable key to migrate the name without replacing the entity.
-  void set_api_key(uint32_t key) { this->object_id_hash_ = key; }
   void parse_and_publish(Hw211ReadBuffer data) override;
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
   void set_parent(ModbusController *parent) {

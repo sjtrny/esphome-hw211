@@ -20,7 +20,6 @@ from esphome.components.modbus_controller.const import (
     CONF_VALUE_TYPE,
     CONF_WRITE_LAMBDA,
 )
-from esphome.components.modbus_controller.number import ModbusNumber
 from esphome.components.modbus_controller.select import ModbusSelect
 from esphome.components.modbus_controller.sensor import ModbusSensor
 from esphome.components.modbus_controller.switch import ModbusSwitch
@@ -79,6 +78,8 @@ VALUE_TYPE_U_WORD = SENSOR_VALUE_TYPE["U_WORD"]
 MODBUS_USES_SPAN = hasattr(modbus_helpers, "EntityType")
 
 modbus_controller_ns = cg.esphome_ns.namespace("modbus_controller")
+# Match our modbus_number.h. ESPHome's own ModbusNumber dropped Component in 2026.12.
+ModbusNumber = modbus_controller_ns.class_("ModbusNumber", number.Number, cg.Component, SensorItem)
 Hw211ScheduleTime = modbus_controller_ns.class_(
     "Hw211ScheduleTime", datetime.TimeEntity, cg.Component, SensorItem
 )
@@ -658,7 +659,7 @@ async def _register_modbus_number(config: dict, register: dict):
     parent = await cg.get_variable(entity[CONF_MODBUS_CONTROLLER_ID])
     cg.add(var.set_parent(parent))
     cg.add(parent.add_sensor_item(var))
-    cg.add(var.set_use_write_mutiple(entity[CONF_USE_WRITE_MULTIPLE]))
+    cg.add(var.set_use_write_multiple(entity[CONF_USE_WRITE_MULTIPLE]))
     if "lambda" in entity:
         template_ = await cg.process_lambda(
             entity["lambda"],
@@ -713,7 +714,7 @@ async def _register_modbus_select(config: dict, register: dict, options: dict[st
     parent = await cg.get_variable(entity[CONF_MODBUS_CONTROLLER_ID])
     cg.add(parent.add_sensor_item(var))
     cg.add(var.set_parent(parent))
-    cg.add(var.set_use_write_mutiple(entity[CONF_USE_WRITE_MULTIPLE]))
+    cg.add(var.set_use_write_multiple(entity[CONF_USE_WRITE_MULTIPLE]))
     cg.add(var.set_optimistic(entity[CONF_OPTIMISTIC]))
 
 
@@ -752,7 +753,7 @@ async def _register_modbus_switch(config: dict, register: dict, *, bit: int | No
     )
     parent = await cg.get_variable(entity[CONF_MODBUS_CONTROLLER_ID])
     cg.add(var.set_parent(parent))
-    cg.add(var.set_use_write_mutiple(entity[CONF_USE_WRITE_MULTIPLE]))
+    cg.add(var.set_use_write_multiple(entity[CONF_USE_WRITE_MULTIPLE]))
     cg.add(var.set_assumed_state(False))
     cg.add(parent.add_sensor_item(var))
 

@@ -13,6 +13,19 @@
 namespace esphome {
 namespace modbus_controller {
 
+// Keep the native API key used by existing Home Assistant entities even when
+// the display name changes. ESPHome 2026.12 split the key from the object ID.
+template<typename Base> class Hw211Entity : public Base {
+ public:
+  void set_api_key(uint32_t key) {
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+    this->entity_key_ = key;
+#else
+    this->object_id_hash_ = key;
+#endif
+  }
+};
+
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 8, 0)
 using Hw211RegisterType = modbus::EntityType;
 using Hw211ReadBuffer = std::span<const uint8_t>;

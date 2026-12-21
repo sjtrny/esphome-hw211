@@ -11,11 +11,8 @@
 namespace esphome {
 namespace modbus_controller {
 
-class ModbusSelect : public Component, public select::Select, public SensorItem, public Hw211WriterEntity {
+class ModbusSelect : public Component, public Hw211Entity<select::Select>, public SensorItem, public Hw211WriterEntity {
  public:
-  // Preserve entity identity when its human-readable name changes.
-  void set_api_key(uint32_t key) { this->object_id_hash_ = key; }
-
   ModbusSelect(SensorValueType sensor_value_type, uint16_t start_address, uint8_t register_count, uint16_t skip_updates,
                bool force_new_range, std::vector<int64_t> mapping) {
     hw211_configure_item(this, Hw211RegisterType::HOLDING, sensor_value_type, start_address, 0, register_count,
@@ -33,7 +30,7 @@ class ModbusSelect : public Component, public select::Select, public SensorItem,
     this->parent_ = parent;
     this->hw211_set_controller(parent);
   }
-  void set_use_write_mutiple(bool use_write_multiple) { this->use_write_multiple_ = use_write_multiple; }
+  void set_use_write_multiple(bool use_write_multiple) { this->use_write_multiple_ = use_write_multiple; }
   void set_optimistic(bool optimistic) { this->optimistic_ = optimistic; }
   void set_template(transform_func_t f) { this->transform_func_ = f; }
   void set_write_template(write_transform_func_t f) { this->write_transform_func_ = f; }
